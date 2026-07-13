@@ -111,8 +111,14 @@ Or run the automated suite: `pytest tests/ -v` (10 tests, all passing).
 
 ## Commit History
 
+Screenshot of `git log --oneline` on `feature/watchlist` (taken before committing this screenshot itself, so this doc-screenshot commit is not shown — the standard "you can't screenshot your own commit" case):
+
+![git log --oneline on feature/watchlist](commit-history.png)
+
+Text version of the same log:
+
 ```
-7a04b57 docs: add pr-response.md covering all six review comments and stretch features
+eb3a0b6 docs: add pr-response.md covering all six review comments and stretch features
 d8e81db fix: restore WatchlistEntry model with UUID film_id after main's ID refactor
 52d266f test: add tests for remove_from_watchlist and empty watchlist edge case
 ed4a919 feat: add remove_from_watchlist service function and DELETE endpoint
@@ -123,4 +129,4 @@ ed4a919 feat: add remove_from_watchlist service function and DELETE endpoint
 b304bb5 fix: update film retrieval method to use db.session.get in collection and watchlist services
 ce3a1fc feat: add watchlist model and add_to_watchlist endpoint
 ```
-10 commits, all conventional-commit-format, no merge commits, one logical change per commit (verified with `git log --oneline --merges upstream/main..HEAD`, which returns nothing).
+All commits use conventional-commit format (`feat:` / `fix:` / `test:` / `docs:`), each is one logical change, no merge commits (verified with `git log --oneline --merges upstream/main..HEAD`, which returns nothing). The one commit added after this screenshot — `docs: add git log screenshot to pr-response` — also follows the same format.
