@@ -10,8 +10,10 @@ from app import create_app, db
 from models import User, Film, WatchlistEntry
 from services.watchlist_service import (
     add_to_watchlist,
+    remove_from_watchlist,
     get_watchlist,
     AlreadyInWatchlistError,
+    NotInWatchlistError,
 )
 from services.collection_service import FilmNotFoundError
 
@@ -100,3 +102,48 @@ def test_add_to_watchlist_nonexistent_film_raises(app, sample_user):
 
         with pytest.raises(FilmNotFoundError):
             add_to_watchlist(user_id=sample_user, film_id=fake_film_id)
+
+
+# ── Removal ──────────────────────────────────────────────────────────────────
+
+def test_remove_from_watchlist_deletes_entry(app, sample_user, sample_film):
+    """
+    Removing a film that's on the watchlist should delete the entry and
+    return True.
+    """
+    with app.app_context():
+        add_to_watchlist(user_id=sample_user, film_id=sample_film)
+
+        result = remove_from_watchlist(user_id=sample_user, film_id=sample_film)
+        assert result is True
+
+        in_db = WatchlistEntry.query.filter_by(
+            user_id=sample_user, film_id=sample_film
+        ).first()
+        assert in_db is None
+
+
+def test_remove_from_watchlist_not_present_raises(app, sample_user, sample_film):
+    """
+    Removing a film that was never added to the watchlist should raise
+    NotInWatchlistError rather than silently no-op.
+    """
+    with app.app_context():
+        with pytest.raises(NotInWatchlistError):
+            remove_from_watchlist(user_id=sample_user, film_id=sample_film)
+
+
+# ── Empty watchlist edge case ────────────────────────────────────────────────
+
+def test_get_watchlist_empty_for_user_with_no_entries(app, sample_user):
+    """
+    get_watchlist() should return an empty list (not raise or return None)
+    for a valid user who hasn't added anything yet. I chose this edge case
+    because every other test exercises a watchlist with at least one entry —
+    the empty case is the actual first state every real user starts in, and
+    an unguarded query could plausibly return None instead of [] if the
+    fixture/query setup changed.
+    """
+    with app.app_context():
+        result = get_watchlist(sample_user)
+        assert result == []
